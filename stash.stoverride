@@ -4,6 +4,18 @@ author: zhazhayu01
 homepage: https://github.com/zhazhayu01/stash-rules
 icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/GeneralAI/GeneralAI.png
 
+arguments-version: 1
+arguments:
+  airport_url:
+    type: input
+    title: 翻墙机场订阅地址
+    required: true
+
+proxy-providers:
+  翻墙机场:
+    url: '${args.airport_url}'
+    interval: 3600
+
 # 只有地区组从原配置读取节点，并按名称筛选；服务组仅引用这两个地区组。
 proxy-groups:
   - name: RS-美国
