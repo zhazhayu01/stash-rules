@@ -10,7 +10,7 @@ proxy-groups:
     type: select
     icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/Country/US/US.png
     include-all: true
-    filter: '(?i)(美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|纽约|紐約|🇺🇸|United[ _-]*States|(?:^|[^a-z])USA?(?:[^a-z]|$))'
+    filter: '(?i)(美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|纽约|紐約|🇺🇸|(?:^|[^a-z0-9])California[0-9]*(?:[^a-z0-9]|$)|United[ _-]*States|(?:^|[^a-z])USA?(?:[^a-z]|$))'
   - name: RS-新加坡
     type: select
     icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/Country/Singapore/Singapore.png

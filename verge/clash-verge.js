@@ -20,7 +20,7 @@ function main(config) {
     {
       name: regions[0], type: "select", "include-all": true,
       icon: icons + "Country/US/US.png",
-      filter: "(?i)(美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|纽约|紐約|🇺🇸|United[ _-]*States|(?:^|[^a-z])USA?(?:[^a-z]|$))",
+      filter: "(?i)(美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|纽约|紐約|🇺🇸|(?:^|[^a-z0-9])California[0-9]*(?:[^a-z0-9]|$)|United[ _-]*States|(?:^|[^a-z])USA?(?:[^a-z]|$))",
       // 未找到地区节点时明确拒绝，避免误用直连出口。
       "empty-fallback": "REJECT",
     },

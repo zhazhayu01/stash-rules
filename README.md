@@ -29,7 +29,7 @@ https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride
 
 地区组使用 `include-all` 配合 `filter` 筛选原配置及远程代理集中的节点，服务组仅引用两个地区组，不直接列出全部节点。地区组使用手动选择，方便保持稳定出口。更新前已经保存的策略选择，请在重新加载后检查一次。
 
-- 美国匹配中文名称、国旗、`US` / `USA`、`United States` 和常见城市名称。
+- 美国匹配中文名称、国旗、`US` / `USA`、`United States` 、常见城市名称以及 `California`（可带数字后缀，例如 `California1`）。
 - 新加坡匹配中文名称、国旗、`SG` / `SGP`、`Singapore`、狮城；英文大小写均可。
 - 筛选依据是节点名称，不会检测服务器实际位置。命名不符合这些规则时，请调整覆写中的 `filter`；启用前确认地区组有匹配节点，Stash 会将空组按 `DIRECT` 处理。
 - 图标统一使用 [Oasisic-Icons 图标目录](https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/config/surge-icon.json) 中的公开 PNG 地址；Claude 对应 `Anthropic`，Google 对应 `Google`，覆写封面对应 `GeneralAI`。
