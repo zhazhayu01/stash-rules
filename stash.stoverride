@@ -106,8 +106,6 @@ rules:
   - GEOSITE,google,RS-Google
   - GEOSITE,xai,RS-X
   - GEOSITE,twitter,RS-X
-
-#额外远程代理集
 proxy-providers:
   翻墙机场:
     url: https://www15.subscription-from-gfwairport.org/s/892112b012098b42005b9b3167523559
