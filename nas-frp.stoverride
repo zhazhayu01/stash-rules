@@ -1,0 +1,52 @@
+name: 飞牛 NAS 内外网自动切换
+desc: 在家连家里 Wi-Fi 自动走 NAS 内网 IP，在公司 Wi-Fi 与手机流量下自动走 FRP 公网 IP。
+author: zhazhayu01
+homepage: https://github.com/zhazhayu01/stash-rules
+icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/Proxy/Proxy.png
+
+arguments-version: 1
+arguments:
+  nas_lan_ip:
+    type: input
+    title: 飞牛 NAS 内网 IP
+    required: true
+  nas_frp_ip:
+    type: input
+    title: FRP 服务器公网 IP
+    required: true
+  home_ssid:
+    type: input
+    title: 家里 Wi-Fi 名称（SSID，区分大小写）
+    required: true
+  external_group:
+    type: input
+    title: 外网出口策略组
+    default: 'RS-选择节点'
+    required: true
+
+# 在飞牛 App 与浏览器中，将服务器地址统一改为：nas.fnos:端口（端口与原来一致）。
+# 在 Stash「覆写」列表中，将本覆写放到 stash.stoverride 下方，
+# 确保 DOMAIN,nas.fnos,RS-NAS 排在 stash.stoverride 末尾的 MATCH,RS-选择节点 之前。
+
+# 在家走 DIRECT 时生效，直连 NAS 内网 IP
+hosts:
+  nas.fnos: '${args.nas_lan_ip}'
+
+# 在公司 Wi-Fi / 4G / 5G 走代理节点时生效，转发到 FRP 公网 IP
+proxy-hosts:
+  nas.fnos: '${args.nas_frp_ip}'
+
+proxy-groups:
+  - name: RS-NAS
+    type: select
+    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/Proxy/Proxy.png
+    proxies:
+      - DIRECT
+      - '${args.external_group}'
+    ssid-policy:
+      '${args.home_ssid}': DIRECT
+      cellular: '${args.external_group}'
+      default: '${args.external_group}'
+
+rules:
+  - DOMAIN,nas.fnos,RS-NAS

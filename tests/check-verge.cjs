@@ -123,4 +123,20 @@ legacy.rules.unshift(
 );
 assert.deepEqual(run(legacy), result, "升级时应清理旧版策略组、规则集与规则");
 assert.equal(Object.keys(result["rule-providers"]).length - 1, 6);
+const nasOverride = fs.readFileSync(path.join(root, "nas-frp.stoverride"), "utf8");
+for (const token of [
+  "arguments-version: 1",
+  "nas_lan_ip:",
+  "nas_frp_ip:",
+  "home_ssid:",
+  "external_group:",
+  "default: 'RS-选择节点'",
+  "nas.fnos: '${args.nas_lan_ip}'",
+  "nas.fnos: '${args.nas_frp_ip}'",
+  "'${args.home_ssid}': DIRECT",
+  "- DOMAIN,nas.fnos,RS-NAS",
+]) {
+  assert.ok(nasOverride.includes(token), "NAS 覆写缺少预期配置: " + token);
+}
+assert.doesNotMatch(nasOverride, /\b\d{1,3}(?:\.\d{1,3}){3}\b/, "公开的 nas-frp.stoverride 不得包含明文 IP");
 console.log("PASS：原配置保留、重复应用、旧版清理、地区限制、图标、12 条共用规则、6 份远程规则集、Stash 参数与主副切换校验和");
