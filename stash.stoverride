@@ -1,5 +1,5 @@
 name: 自用 AI、Google 与 X 远程分流规则
-desc: 动态绑定 Hawaiine/mihomo-rules 日更规则集并配合 GEOSITE 兜底；服务出口仅提供美国和新加坡。
+desc: 动态绑定 Hawaiine/mihomo-rules 日更规则集并配合 GEOSITE 兜底；服务出口仅提供美国和新加坡，并支持主机场与副机场一键切换。
 author: zhazhayu01
 homepage: https://github.com/zhazhayu01/stash-rules
 icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/GeneralAI/GeneralAI.png
@@ -10,14 +10,33 @@ arguments:
     type: input
     title: 翻墙机场订阅地址
     required: true
+  primary_group:
+    type: input
+    title: 主机场策略组名称
+    default: '🔰 选择节点'
+    required: true
 
 proxy-providers:
   翻墙机场:
     url: '${args.airport_url}'
     interval: 3600
 
-# 只有地区组从原配置读取节点，并按名称筛选；服务组仅引用这两个地区组。
+# RS-选择节点 用于日常海外流量在主机场与副机场之间一键切换；
+# RS-翻墙机场 仅包含参数订阅地址的节点，与主机场节点区分；
+# 地区组从原配置与副机场读取节点并按名称筛选；服务组仅引用这两个地区组。
 proxy-groups:
+  - name: RS-选择节点
+    type: select
+    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/Proxy/Proxy.png
+    proxies:
+      - '${args.primary_group}'
+      - RS-翻墙机场
+      - DIRECT
+  - name: RS-翻墙机场
+    type: select
+    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/Proxy/Proxy.png
+    use:
+      - 翻墙机场
   - name: RS-美国
     type: select
     icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/Country/US/US.png
@@ -92,7 +111,8 @@ rule-providers:
     interval: 86400
 
 # Stash 覆写默认将规则插到原配置规则之前。
-# 先匹配自定义直连与 Hawaiine/mihomo-rules 日更规则集，再匹配 GEOSITE 基础分类。
+# 先匹配自定义直连、Hawaiine/mihomo-rules 日更规则集与服务 GEOSITE 分类；
+# 再放行局域网与国内直连，最后将剩余海外流量兜底到 RS-选择节点，方便主机场异常时一键切到 RS-翻墙机场。
 rules:
   - RULE-SET,rs-extra-direct,DIRECT
   - RULE-SET,rs-openai,RS-OpenAI
@@ -106,3 +126,8 @@ rules:
   - GEOSITE,google,RS-Google
   - GEOSITE,xai,RS-X
   - GEOSITE,twitter,RS-X
+  - GEOSITE,private,DIRECT
+  - GEOSITE,cn,DIRECT
+  - GEOIP,LAN,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,RS-选择节点

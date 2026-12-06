@@ -6,10 +6,12 @@ Windows 的 Clash Verge Rev 用户可使用 [Verge 适配脚本与同步工具](
 
 ## 导入 Stash
 
-1. 保留并启用已有的节点订阅配置，使用规则模式。
+1. 保留并启用已有的主机场节点订阅配置，使用规则模式。
 2. 在 Stash 的「覆写」中添加下方远程地址，并启用。也可点击[一键安装覆写](https://link.stash.ws/install-override/raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride)。
-3. 在 `RS-美国`、`RS-新加坡` 中分别选择对应地区节点；然后在各服务策略组中选择美国或新加坡。所有新增策略组均配置了图标。
-4. 打开相应服务，在 Stash「最近请求」中检查命中的规则和实际出口。
+3. 启用时填写 Stash 覆写参数：`翻墙机场订阅地址`（`airport_url`，填副机场订阅地址）与 `主机场策略组名称`（`primary_group`，默认 `🔰 选择节点`）。
+4. `RS-选择节点` 默认走 `🔰 选择节点`；主机场异常时可在 `RS-选择节点` 一键切到 `RS-翻墙机场`，并在 `RS-翻墙机场` 中选择副机场节点。
+5. 在 `RS-美国`、`RS-新加坡` 中分别选择对应地区节点；然后在各服务策略组中选择美国或新加坡。所有新增策略组均配置了图标。
+6. 打开相应服务，在 Stash「最近请求」中检查命中的规则和实际出口。
 
 ```text
 https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride
@@ -23,16 +25,18 @@ https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride
 
 | 策略组 | 可选出口 |
 | --- | --- |
-| `RS-美国` | 原订阅中名称匹配美国的节点 |
-| `RS-新加坡` | 原订阅中名称匹配新加坡的节点 |
+| `RS-选择节点` | 主机场策略组（默认 `🔰 选择节点`）/ `RS-翻墙机场` / `DIRECT` |
+| `RS-翻墙机场` | 参数 `airport_url` 副机场订阅中的所有节点 |
+| `RS-美国` | 原订阅及副机场中名称匹配美国的节点 |
+| `RS-新加坡` | 原订阅及副机场中名称匹配新加坡的节点 |
 | OpenAI、Claude、Google、X | `RS-美国` / `RS-新加坡`，默认美国 |
 
-地区组使用 `include-all` 配合 `filter` 筛选原配置及远程代理集中的节点，服务组仅引用两个地区组，不直接列出全部节点。地区组使用手动选择，方便保持稳定出口。更新前已经保存的策略选择，请在重新加载后检查一次。
+`RS-翻墙机场` 仅引用参数订阅 `翻墙机场`，与主机场节点分开展示，方便主备切换；地区组使用 `include-all` 配合 `filter` 筛选原配置及远程代理集中的节点，服务组仅引用两个地区组，不直接列出全部节点。地区组使用手动选择，方便保持稳定出口。更新前已经保存的策略选择，请在重新加载后检查一次。
 
 - 美国匹配中文名称、国旗、`US` / `USA`、`United States` 、常见城市名称以及 `California`（可带数字后缀，例如 `California1`）。
 - 新加坡匹配中文名称、国旗、`SG` / `SGP`、`Singapore`、狮城；英文大小写均可。
 - 筛选依据是节点名称，不会检测服务器实际位置。命名不符合这些规则时，请调整覆写中的 `filter`；启用前确认地区组有匹配节点，Stash 会将空组按 `DIRECT` 处理。
-- 图标统一使用 [Oasisic-Icons 图标目录](https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/config/surge-icon.json) 中的公开 PNG 地址；Claude 对应 `Anthropic`，Google 对应 `Google`，覆写封面对应 `GeneralAI`。
+- 图标统一使用 [Oasisic-Icons 图标目录](https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/config/surge-icon.json) 中的公开 PNG 地址；`RS-选择节点` 与 `RS-翻墙机场` 使用 `System/Proxy/Proxy.png`，Claude 对应 `Anthropic`，Google 对应 `Google`，覆写封面对应 `GeneralAI`。
 
 ## 社区基础分类
 
@@ -78,8 +82,8 @@ payload:
 ```
 
 - `DOMAIN` 只匹配该域名；`DOMAIN-SUFFIX` 匹配域名本身及其子域名。规则内不要写 `https://`、路径或策略组名称。
-- 匹配顺序：额外直连 → 各服务补充 → GEOSITE 基础分类 → 原配置规则。自定义直连规则可以覆盖服务补充与社区分类。
-- 覆写将规则插入原配置前面。若存在其他覆写，请检查合并后的顺序，确保这些规则在兜底 `MATCH` 之前。
+- 匹配顺序（Stash 覆写）：额外直连 → 各服务日更规则集 → 服务 `GEOSITE` 分类 → 私有与国内直连（`GEOSITE private/cn`、`GEOIP LAN/CN`）→ 兜底 `RS-选择节点`。Stash 覆写自带局域网与国内直连以及 `MATCH` 兜底，以便在不与原配置 `🔰 选择节点` 重名冲突的前提下完成主副机场一键切换（Verge 扩展脚本仍只插入前 12 条共用规则）。
+- 覆写将规则插入原配置前面。若存在其他覆写，请检查合并后的顺序，并注意 Stash 覆写末尾的 `MATCH,RS-选择节点` 会接管剩余默认流量，原配置 `MATCH` 之前的自定义规则不再触发。
 - 社区分类和本仓库都未覆盖的验证码、支付、登录组件及第三方工具请求由原配置继续处理。遇到遗漏，请从「最近请求」确认域名后按需补充，避免把整个公共 CDN 分给某个服务。
 - 规则决定流量出口，节点本身仍需满足相应服务的地区与网络要求。建议为同一服务保持稳定出口。
 - 仓库公开，请勿提交订阅链接、节点密码、Token 或含有凭据的日志。

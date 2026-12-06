@@ -34,9 +34,39 @@ for (const group of groups) {
   else assert.deepEqual(group.proxies, ["RS-美国", "RS-新加坡"]);
 }
 const stash = fs.readFileSync(path.join(root, "stash.stoverride"), "utf8");
-const stashRules = [...stash.matchAll(/^  - ((?:RULE-SET|GEOSITE),.+)$/gm)].map(m => m[1].trim());
-assert.equal(stashRules.length, 12);
-assert.deepEqual(result.rules.slice(0, 12), stashRules, "与 Stash 的规则顺序保持一致");
+const stashRules = [...stash.matchAll(/^  - ((?:RULE-SET|GEOSITE|GEOIP|MATCH),.+)$/gm)].map(m => m[1].trim());
+assert.equal(stashRules.length, 17);
+assert.deepEqual(result.rules.slice(0, 12), stashRules.slice(0, 12), "与 Stash 的前 12 条规则顺序保持一致");
+assert.deepEqual(stashRules.slice(12), [
+  "GEOSITE,private,DIRECT",
+  "GEOSITE,cn,DIRECT",
+  "GEOIP,LAN,DIRECT",
+  "GEOIP,CN,DIRECT",
+  "MATCH,RS-选择节点",
+], "Stash 直连与主机场/副机场兜底规则必须完整");
+for (const token of [
+  "arguments-version: 1",
+  "airport_url:",
+  "primary_group:",
+  "default: '🔰 选择节点'",
+  "url: '${args.airport_url}'",
+  "System/Proxy/Proxy.png",
+]) {
+  assert.ok(stash.includes(token), "Stash 覆写缺少预期配置: " + token);
+}
+const providerSection = stash.match(/proxy-providers:[\s\S]*?(?=\r?\n(?:#[^\r\n]*\r?\n|\r?\n)*proxy-groups:)/);
+assert.ok(providerSection, "Stash 覆写缺少 proxy-providers 段");
+assert.doesNotMatch(providerSection[0], /https?:\/\//i, "公开的 stash.stoverride 不得包含明文订阅地址");
+assert.match(
+  stash,
+  /- name: RS-选择节点\r?\n    type: select\r?\n    icon: https:\/\/raw\.githubusercontent\.com\/Hawaiine\/Oasisic-Icons\/main\/icons\/System\/Proxy\/Proxy\.png\r?\n    proxies:\r?\n      - '\$\{args\.primary_group\}'\r?\n      - RS-翻墙机场\r?\n      - DIRECT/,
+  "Stash 覆写缺少或错误配置了 RS-选择节点",
+);
+assert.match(
+  stash,
+  /- name: RS-翻墙机场\r?\n    type: select\r?\n    icon: https:\/\/raw\.githubusercontent\.com\/Hawaiine\/Oasisic-Icons\/main\/icons\/System\/Proxy\/Proxy\.png\r?\n    use:\r?\n      - 翻墙机场/,
+  "Stash 覆写缺少或错误配置了 RS-翻墙机场",
+);
 for (const group of groups) {
   assert.ok(stash.includes("name: " + group.name));
   assert.ok(stash.includes(group.icon));
@@ -73,4 +103,4 @@ legacy.rules.unshift(
 );
 assert.deepEqual(run(legacy), result, "升级时应清理旧版额外代理、Gemini、Grok 与 DeepSeek 策略组、规则集与规则");
 assert.equal(Object.keys(result["rule-providers"]).length - 1, 6);
-console.log("PASS：原配置保留、重复应用、旧版清理、地区限制、图标、12 条规则、6 份远程规则集与发布校验和");
+console.log("PASS：原配置保留、重复应用、旧版清理、地区限制、图标、12 条共用规则、6 份远程规则集、Stash 参数与主副切换校验和");
