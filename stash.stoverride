@@ -47,27 +47,15 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/Country/Singapore/Singapore.png
     include-all: true
     filter: '(?i)(新加坡|狮城|獅城|🇸🇬|Singapore|(?:^|[^a-z])SGP?(?:[^a-z]|$))'
-  - name: RS-OpenAI
+  - name: RS-AI服务
     type: select
-    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/AI/OpenAI/OpenAI.png
-    proxies:
-      - RS-美国
-      - RS-新加坡
-  - name: RS-Claude
-    type: select
-    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/AI/Anthropic/Anthropic.png
+    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/GeneralAI/GeneralAI.png
     proxies:
       - RS-美国
       - RS-新加坡
   - name: RS-X
     type: select
     icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/SpaceXAI/X/X.png
-    proxies:
-      - RS-美国
-      - RS-新加坡
-  - name: RS-Google
-    type: select
-    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/Google/Google/Google.png
     proxies:
       - RS-美国
       - RS-新加坡
@@ -115,15 +103,15 @@ rule-providers:
 # 再放行局域网与国内直连，最后将剩余海外流量兜底到 RS-选择节点，方便主机场异常时一键切到 RS-翻墙机场。
 rules:
   - RULE-SET,rs-extra-direct,DIRECT
-  - RULE-SET,rs-openai,RS-OpenAI
-  - RULE-SET,rs-claude,RS-Claude
+  - RULE-SET,rs-openai,RS-AI服务
+  - RULE-SET,rs-claude,RS-AI服务
   - RULE-SET,rs-x,RS-X
-  - RULE-SET,rs-google-ai,RS-Google
-  - RULE-SET,rs-google,RS-Google
-  - GEOSITE,openai,RS-OpenAI
-  - GEOSITE,anthropic,RS-Claude
-  - GEOSITE,google-deepmind,RS-Google
-  - GEOSITE,google,RS-Google
+  - RULE-SET,rs-google-ai,RS-AI服务
+  - RULE-SET,rs-google,RS-AI服务
+  - GEOSITE,openai,RS-AI服务
+  - GEOSITE,anthropic,RS-AI服务
+  - GEOSITE,google-deepmind,RS-AI服务
+  - GEOSITE,google,RS-AI服务
   - GEOSITE,xai,RS-X
   - GEOSITE,twitter,RS-X
   - GEOSITE,private,DIRECT

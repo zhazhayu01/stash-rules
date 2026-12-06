@@ -6,6 +6,7 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 const root = path.resolve(__dirname, "..");
 const code = fs.readFileSync(path.join(root, "verge/clash-verge.js"), "utf8");
+assert.ok(!code.includes("\r"), "verge/clash-verge.js 必须使用 LF 换行以匹配 GitHub 校验和");
 const context = vm.createContext({});
 vm.runInContext(code, context, { timeout: 1000 });
 const input = {
@@ -26,7 +27,7 @@ assert.deepEqual(result["rule-providers"].original, input["rule-providers"].orig
 assert.deepEqual(result.rules.slice(-2), input.rules);
 assert.deepEqual(run(result), result, "重复应用必须保持一致");
 const groups = result["proxy-groups"].slice(0, -1);
-assert.equal(groups.length, 6);
+assert.equal(groups.length, 4);
 assert.deepEqual(groups.filter(g => g["include-all"]).map(g => g.name), ["RS-美国", "RS-新加坡"]);
 for (const group of groups) {
   assert.match(group.icon, /^https:\/\/raw\.githubusercontent\.com\/Hawaiine\/Oasisic-Icons\//);
@@ -67,6 +68,10 @@ assert.match(
   /- name: RS-翻墙机场\r?\n    type: select\r?\n    icon: https:\/\/raw\.githubusercontent\.com\/Hawaiine\/Oasisic-Icons\/main\/icons\/System\/Proxy\/Proxy\.png\r?\n    use:\r?\n      - 翻墙机场/,
   "Stash 覆写缺少或错误配置了 RS-翻墙机场",
 );
+assert.ok(stash.includes("name: RS-AI服务"), "Stash 覆写缺少 RS-AI服务");
+for (const retired of ["RS-OpenAI", "RS-Claude", "RS-Google"]) {
+  assert.ok(!stash.includes(retired), "Stash 覆写不应再包含已合并组: " + retired);
+}
 for (const group of groups) {
   assert.ok(stash.includes("name: " + group.name));
   assert.ok(stash.includes(group.icon));
@@ -80,13 +85,16 @@ for (const [name, provider] of Object.entries(result["rule-providers"])) {
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "verge/manifest.json"), "utf8"));
 assert.equal(manifest.sha256, crypto.createHash("sha256").update(code).digest("hex"));
 assert.throws(() => context.main(null));
-assert.equal(run({})["proxy-groups"].length, 6);
+assert.equal(run({})["proxy-groups"].length, 4);
 const legacy = JSON.parse(JSON.stringify(result));
 legacy["proxy-groups"].push(
   { name: "RS-额外代理", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
   { name: "RS-Gemini", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
   { name: "RS-Grok", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
   { name: "RS-DeepSeek", type: "select", proxies: ["DIRECT", "RS-美国", "RS-新加坡"] },
+  { name: "RS-OpenAI", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
+  { name: "RS-Claude", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
+  { name: "RS-Google", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
 );
 legacy["rule-providers"]["rs-extra-proxy"] = { type: "http", behavior: "classical", url: "https://example.org/extra-proxy.yaml" };
 legacy["rule-providers"]["rs-gemini"] = { type: "http", behavior: "classical", url: "https://example.org/gemini.yaml" };
@@ -100,7 +108,15 @@ legacy.rules.unshift(
   "GEOSITE,xai,RS-Grok",
   "RULE-SET,rs-deepseek,RS-DeepSeek",
   "GEOSITE,deepseek,RS-DeepSeek",
+  "RULE-SET,rs-openai,RS-OpenAI",
+  "RULE-SET,rs-claude,RS-Claude",
+  "RULE-SET,rs-google-ai,RS-Google",
+  "RULE-SET,rs-google,RS-Google",
+  "GEOSITE,openai,RS-OpenAI",
+  "GEOSITE,anthropic,RS-Claude",
+  "GEOSITE,google-deepmind,RS-Google",
+  "GEOSITE,google,RS-Google",
 );
-assert.deepEqual(run(legacy), result, "升级时应清理旧版额外代理、Gemini、Grok 与 DeepSeek 策略组、规则集与规则");
+assert.deepEqual(run(legacy), result, "升级时应清理旧版策略组、规则集与规则");
 assert.equal(Object.keys(result["rule-providers"]).length - 1, 6);
 console.log("PASS：原配置保留、重复应用、旧版清理、地区限制、图标、12 条共用规则、6 份远程规则集、Stash 参数与主副切换校验和");

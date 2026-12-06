@@ -11,10 +11,8 @@ function main(config) {
   const selfRaw = "https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/rules/";
   const regions = ["RS-美国", "RS-新加坡"];
   const services = [
-    ["OpenAI", "AI/OpenAI/OpenAI.png"],
-    ["Claude", "AI/Anthropic/Anthropic.png"],
+    ["AI服务", "System/GeneralAI/GeneralAI.png"],
     ["X", "SpaceXAI/X/X.png"],
-    ["Google", "Google/Google/Google.png"],
   ];
   const groups = [
     {
@@ -59,22 +57,22 @@ function main(config) {
 
   const rules = [
     "RULE-SET,rs-extra-direct,DIRECT",
-    "RULE-SET,rs-openai,RS-OpenAI",
-    "RULE-SET,rs-claude,RS-Claude",
+    "RULE-SET,rs-openai,RS-AI服务",
+    "RULE-SET,rs-claude,RS-AI服务",
     "RULE-SET,rs-x,RS-X",
-    "RULE-SET,rs-google-ai,RS-Google",
-    "RULE-SET,rs-google,RS-Google",
-    "GEOSITE,openai,RS-OpenAI",
-    "GEOSITE,anthropic,RS-Claude",
-    "GEOSITE,google-deepmind,RS-Google",
-    "GEOSITE,google,RS-Google",
+    "RULE-SET,rs-google-ai,RS-AI服务",
+    "RULE-SET,rs-google,RS-AI服务",
+    "GEOSITE,openai,RS-AI服务",
+    "GEOSITE,anthropic,RS-AI服务",
+    "GEOSITE,google-deepmind,RS-AI服务",
+    "GEOSITE,google,RS-AI服务",
     "GEOSITE,xai,RS-X",
     "GEOSITE,twitter,RS-X",
   ];
   const names = new Set(groups.map(function (group) { return group.name; }));
   const ownRules = new Set(rules);
   // 清理旧版已生成的策略组与规则。
-  ["RS-额外代理", "RS-Gemini", "RS-Grok", "RS-DeepSeek"].forEach(function (name) { names.add(name); });
+  ["RS-额外代理", "RS-Gemini", "RS-Grok", "RS-DeepSeek", "RS-OpenAI", "RS-Claude", "RS-Google"].forEach(function (name) { names.add(name); });
   [
     "RULE-SET,rs-extra-proxy,RS-额外代理",
     "RULE-SET,rs-gemini,RS-Gemini",
@@ -83,6 +81,14 @@ function main(config) {
     "GEOSITE,xai,RS-Grok",
     "RULE-SET,rs-deepseek,RS-DeepSeek",
     "GEOSITE,deepseek,RS-DeepSeek",
+    "RULE-SET,rs-openai,RS-OpenAI",
+    "RULE-SET,rs-claude,RS-Claude",
+    "RULE-SET,rs-google-ai,RS-Google",
+    "RULE-SET,rs-google,RS-Google",
+    "GEOSITE,openai,RS-OpenAI",
+    "GEOSITE,anthropic,RS-Claude",
+    "GEOSITE,google-deepmind,RS-Google",
+    "GEOSITE,google,RS-Google",
   ].forEach(function (rule) { ownRules.add(rule); });
   config["proxy-groups"] = groups.concat((config["proxy-groups"] || []).filter(function (group) {
     return !names.has(group.name);
