@@ -29,8 +29,7 @@ https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride
 | `RS-翻墙机场` | 参数 `airport_url` 副机场订阅中的所有节点 |
 | `RS-美国` | 原订阅及副机场中名称匹配美国的节点 |
 | `RS-新加坡` | 原订阅及副机场中名称匹配新加坡的节点 |
-| `RS-AI服务`（OpenAI、Claude 与 Google，含全部 Google AI） | `RS-美国` / `RS-新加坡`，默认美国 |
-| `RS-X`（X / Twitter 与 Grok / xAI） | `RS-美国` / `RS-新加坡`，默认美国 |
+| `RS-AI服务`（OpenAI、Claude、Google 与 X / Grok） | `RS-美国` / `RS-新加坡`，默认美国 |
 
 `RS-翻墙机场` 仅引用参数订阅 `翻墙机场`，与主机场节点分开展示，方便主备切换；地区组使用 `include-all` 配合 `filter` 筛选原配置及远程代理集中的节点，服务组仅引用两个地区组，不直接列出全部节点。地区组使用手动选择，方便保持稳定出口。更新前已经保存的策略选择，请在重新加载后检查一次。
 
@@ -47,12 +46,12 @@ https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride
 | Claude / Claude Code | `GEOSITE,anthropic` | `RS-AI服务` | [anthropic](https://github.com/v2fly/domain-list-community/blob/master/data/anthropic) |
 | Google AI（Gemini / Antigravity / Flow 等） | `GEOSITE,google-deepmind` | `RS-AI服务` | [google-deepmind](https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind) |
 | Google 常规服务 | `GEOSITE,google` | `RS-AI服务` | [google](https://github.com/v2fly/domain-list-community/blob/master/data/google) |
-| Grok / xAI | `GEOSITE,xai` | `RS-X` | [xai](https://github.com/v2fly/domain-list-community/blob/master/data/xai) |
-| X / Twitter | `GEOSITE,twitter` | `RS-X` | [twitter](https://github.com/v2fly/domain-list-community/blob/master/data/twitter) |
+| Grok / xAI | `GEOSITE,xai` | `RS-AI服务` | [xai](https://github.com/v2fly/domain-list-community/blob/master/data/xai) |
+| X / Twitter | `GEOSITE,twitter` | `RS-AI服务` | [twitter](https://github.com/v2fly/domain-list-community/blob/master/data/twitter) |
 
 分类由 v2fly 社区维护，不需要在本仓库重复列出全部域名。分类名称按上表填写，例如 Claude 对应的是 `anthropic`。
 
-`RS-AI服务` 统一覆盖 OpenAI、Claude 与 Google（常规服务及全部 Google AI，包括 Gemini、AI Studio、NotebookLM、Jules、Antigravity、Flow / Labs 等），确保实际使用时共用同一个稳定出口节点与 Google 账号登录环境。`RS-X` 统一覆盖 X（Twitter）与 Grok（xAI）。
+`RS-AI服务` 统一覆盖 OpenAI、Claude、Google（常规服务及全部 Google AI，包括 Gemini、AI Studio、NotebookLM、Jules、Antigravity、Flow / Labs 等）与 X（Twitter / Grok / xAI），确保实际使用时共用同一个稳定出口节点与 Google 账号登录环境。
 
 ## 动态规则集与自定义直连
 
@@ -65,7 +64,7 @@ https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride
 | `rs-google` | Google 常规服务日更规则集 | [Hawaiine/mihomo-rules (`Google.yaml`)](https://raw.githubusercontent.com/Hawaiine/mihomo-rules/main/ruleset/Google/Google.yaml) |
 | `rs-extra-direct` | 本仓库维护的自定义直连规则，初始为空 | [extra-direct.yaml](rules/extra-direct.yaml) |
 
-所有规则集使用 `classical` + YAML 格式，每 24 小时自动检查更新。`rs-openai`、`rs-claude`、`rs-google-ai` 与 `rs-google` 统一归入 `RS-AI服务` 出口。
+所有规则集使用 `classical` + YAML 格式，每 24 小时自动检查更新。`rs-openai`、`rs-claude`、`rs-x`、`rs-google-ai` 与 `rs-google` 统一归入 `RS-AI服务` 出口。
 
 ## 日常维护
 

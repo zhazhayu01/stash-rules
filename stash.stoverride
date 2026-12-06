@@ -53,12 +53,6 @@ proxy-groups:
     proxies:
       - RS-美国
       - RS-新加坡
-  - name: RS-X
-    type: select
-    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/SpaceXAI/X/X.png
-    proxies:
-      - RS-美国
-      - RS-新加坡
 
 rule-providers:
   rs-openai:
@@ -105,15 +99,15 @@ rules:
   - RULE-SET,rs-extra-direct,DIRECT
   - RULE-SET,rs-openai,RS-AI服务
   - RULE-SET,rs-claude,RS-AI服务
-  - RULE-SET,rs-x,RS-X
+  - RULE-SET,rs-x,RS-AI服务
   - RULE-SET,rs-google-ai,RS-AI服务
   - RULE-SET,rs-google,RS-AI服务
   - GEOSITE,openai,RS-AI服务
   - GEOSITE,anthropic,RS-AI服务
   - GEOSITE,google-deepmind,RS-AI服务
   - GEOSITE,google,RS-AI服务
-  - GEOSITE,xai,RS-X
-  - GEOSITE,twitter,RS-X
+  - GEOSITE,xai,RS-AI服务
+  - GEOSITE,twitter,RS-AI服务
   - GEOSITE,private,DIRECT
   - GEOSITE,cn,DIRECT
   - GEOIP,LAN,DIRECT

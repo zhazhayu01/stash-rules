@@ -27,7 +27,7 @@ assert.deepEqual(result["rule-providers"].original, input["rule-providers"].orig
 assert.deepEqual(result.rules.slice(-2), input.rules);
 assert.deepEqual(run(result), result, "重复应用必须保持一致");
 const groups = result["proxy-groups"].slice(0, -1);
-assert.equal(groups.length, 4);
+assert.equal(groups.length, 3);
 assert.deepEqual(groups.filter(g => g["include-all"]).map(g => g.name), ["RS-美国", "RS-新加坡"]);
 for (const group of groups) {
   assert.match(group.icon, /^https:\/\/raw\.githubusercontent\.com\/Hawaiine\/Oasisic-Icons\//);
@@ -69,7 +69,7 @@ assert.match(
   "Stash 覆写缺少或错误配置了 RS-翻墙机场",
 );
 assert.ok(stash.includes("name: RS-AI服务"), "Stash 覆写缺少 RS-AI服务");
-for (const retired of ["RS-OpenAI", "RS-Claude", "RS-Google"]) {
+for (const retired of ["RS-OpenAI", "RS-Claude", "RS-Google", "RS-X"]) {
   assert.ok(!stash.includes(retired), "Stash 覆写不应再包含已合并组: " + retired);
 }
 for (const group of groups) {
@@ -85,7 +85,7 @@ for (const [name, provider] of Object.entries(result["rule-providers"])) {
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "verge/manifest.json"), "utf8"));
 assert.equal(manifest.sha256, crypto.createHash("sha256").update(code).digest("hex"));
 assert.throws(() => context.main(null));
-assert.equal(run({})["proxy-groups"].length, 4);
+assert.equal(run({})["proxy-groups"].length, 3);
 const legacy = JSON.parse(JSON.stringify(result));
 legacy["proxy-groups"].push(
   { name: "RS-额外代理", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
@@ -95,6 +95,7 @@ legacy["proxy-groups"].push(
   { name: "RS-OpenAI", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
   { name: "RS-Claude", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
   { name: "RS-Google", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
+  { name: "RS-X", type: "select", proxies: ["RS-美国", "RS-新加坡"] },
 );
 legacy["rule-providers"]["rs-extra-proxy"] = { type: "http", behavior: "classical", url: "https://example.org/extra-proxy.yaml" };
 legacy["rule-providers"]["rs-gemini"] = { type: "http", behavior: "classical", url: "https://example.org/gemini.yaml" };
@@ -116,6 +117,9 @@ legacy.rules.unshift(
   "GEOSITE,anthropic,RS-Claude",
   "GEOSITE,google-deepmind,RS-Google",
   "GEOSITE,google,RS-Google",
+  "RULE-SET,rs-x,RS-X",
+  "GEOSITE,xai,RS-X",
+  "GEOSITE,twitter,RS-X",
 );
 assert.deepEqual(run(legacy), result, "升级时应清理旧版策略组、规则集与规则");
 assert.equal(Object.keys(result["rule-providers"]).length - 1, 6);

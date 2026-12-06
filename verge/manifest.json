@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026.12.06.1",
+  "version": "2026.12.06.2",
   "script": "clash-verge.js",
-  "sha256": "4312d5757332518b2d3274e9c93130f9c54bf3b1c03666c4a1a66ab2b90cb20d"
+  "sha256": "25cd29c5fc5a8bb7b5ea88a44bb7883fc61fdcaa6209dbd23b40bf41bfe5eafa"
 }
