@@ -16,7 +16,7 @@ arguments:
     required: true
   home_ssid:
     type: input
-    title: 家里 Wi-Fi 名称（SSID，区分大小写）
+    title: 家里 Wi-Fi 名称（多个用英文逗号分隔，区分大小写）
     required: true
   external_group:
     type: input
@@ -43,10 +43,18 @@ proxy-groups:
     proxies:
       - DIRECT
       - '${args.external_group}'
-    ssid-policy:
-      '${args.home_ssid}': DIRECT
-      cellular: '${args.external_group}'
-      default: '${args.external_group}'
+
+event:
+  script:
+    - name: rs-nas-ssid-switch
+      event: network-changed
+      argument: '{"home_ssid":${args.home_ssid|json},"external_group":${args.external_group|json}}'
+      timeout: 15
+
+script-providers:
+  rs-nas-ssid-switch:
+    url: https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/scripts/nas-ssid-switch.js
+    interval: 86400
 
 rules:
   - DOMAIN,nas.fnos,RS-NAS

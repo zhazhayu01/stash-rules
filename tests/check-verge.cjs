@@ -133,10 +133,75 @@ for (const token of [
   "default: 'RS-选择节点'",
   "nas.fnos: '${args.nas_lan_ip}'",
   "nas.fnos: '${args.nas_frp_ip}'",
-  "'${args.home_ssid}': DIRECT",
+  "event: network-changed",
+  "argument: '{\"home_ssid\":${args.home_ssid|json},\"external_group\":${args.external_group|json}}'",
+  "https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/scripts/nas-ssid-switch.js",
   "- DOMAIN,nas.fnos,RS-NAS",
 ]) {
   assert.ok(nasOverride.includes(token), "NAS 覆写缺少预期配置: " + token);
 }
+for (const [label, yaml] of [["stash.stoverride", stash], ["nas-frp.stoverride", nasOverride]]) {
+  assert.doesNotMatch(
+    yaml,
+    /^\s*['"]?[^:\r\n#]*\$\{args\.[^:\r\n]*:/m,
+    label + " 的 YAML 键名不得包含 ${args.*} 参数引用",
+  );
+  assert.doesNotMatch(
+    yaml,
+    /^(?:name|desc|category|icon):.*\$\{args\./m,
+    label + " 的元信息字段不得包含 ${args.*} 参数引用",
+  );
+}
 assert.doesNotMatch(nasOverride, /\b\d{1,3}(?:\.\d{1,3}){3}\b/, "公开的 nas-frp.stoverride 不得包含明文 IP");
-console.log("PASS：原配置保留、重复应用、旧版清理、地区限制、图标、12 条共用规则、6 份远程规则集、Stash 参数与主副切换校验和");
+
+const nasScript = fs.readFileSync(path.join(root, "scripts/nas-ssid-switch.js"), "utf8");
+assert.ok(!nasScript.includes("\r"), "scripts/nas-ssid-switch.js 必须使用 LF 换行");
+
+async function runNasScript(argumentObj, eventData) {
+  const calls = [];
+  const logs = [];
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("nas-ssid-switch.js 未调用 $done()")), 1000);
+    const scriptCtx = vm.createContext({
+      $argument: JSON.stringify(argumentObj),
+      $event: { name: "network-changed", data: eventData },
+      console: { log: (msg) => logs.push(String(msg)) },
+      $httpAPI: async (method, apiPath, body) => {
+        calls.push(JSON.parse(JSON.stringify({ method, apiPath, body })));
+        return {};
+      },
+      $done: () => {
+        clearTimeout(timer);
+        resolve();
+      },
+    });
+    try {
+      vm.runInContext(nasScript, scriptCtx, { timeout: 1000 });
+    } catch (err) {
+      clearTimeout(timer);
+      reject(err);
+    }
+  });
+  assert.equal(logs.some((line) => line.includes("error:")), false, "脚本执行不应报错: " + logs.join("; "));
+  assert.equal(calls.length, 1);
+  return calls[0];
+}
+
+(async () => {
+  const cases = [
+    [{ home_ssid: "HomeWiFi", external_group: "RS-选择节点" }, { interface: "wifi", ssid: "HomeWiFi" }, "DIRECT"],
+    [{ home_ssid: "HomeWiFi, HomeWiFi_5G", external_group: "RS-选择节点" }, { interface: "wifi", ssid: "HomeWiFi_5G" }, "DIRECT"],
+    [{ home_ssid: "HomeWiFi", external_group: "RS-选择节点" }, { interface: "wifi", ssid: "OfficeWiFi" }, "RS-选择节点"],
+    [{ home_ssid: "HomeWiFi", external_group: "RS-选择节点" }, { interface: "cellular", ssid: "" }, "RS-选择节点"],
+  ];
+  for (const [argObj, evData, expectedTarget] of cases) {
+    const call = await runNasScript(argObj, evData);
+    assert.equal(call.method, "PUT");
+    assert.equal(call.apiPath, "/proxies/" + encodeURIComponent("RS-NAS"));
+    assert.deepEqual(call.body, { name: expectedTarget });
+  }
+  console.log("PASS：原配置保留、重复应用、旧版清理、地区限制、图标、12 条共用规则、6 份远程规则集、Stash 参数与 NAS 事件脚本校验和");
+})().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
