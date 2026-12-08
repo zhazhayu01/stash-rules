@@ -17,6 +17,14 @@ Windows 的 Clash Verge Rev 用户可使用 [Verge 适配脚本与同步工具](
 https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash.stoverride
 ```
 
+### 纯规则版（免参数、不带附加机场）
+
+仅提供 `RS-美国`、`RS-新加坡`、`RS-AI服务` 策略组与前 12 条分流规则，不附带副机场订阅、不填参数，也不会接管原配置默认策略组与 `MATCH` 规则。也可点击[一键安装纯规则版](https://link.stash.ws/install-override/raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash-rules-only.stoverride)。
+
+```text
+https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/stash-rules-only.stoverride
+```
+
 覆写依赖原配置提供节点；原配置没有节点时，请先添加订阅。本文件不是独立的完整代理配置。
 
 `GEOSITE` 数据不随 Stash 分发，首次使用会从 GitHub 按需加载，请确保原配置能正常访问 GitHub。`GEOSITE` 数据的加载由 Stash 管理，与下面自定义规则集的 24 小时更新间隔无关。

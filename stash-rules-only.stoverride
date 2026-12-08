@@ -1,0 +1,79 @@
+name: 自用 AI、Google 与 X 纯规则分流
+desc: 动态绑定 Hawaiine/mihomo-rules 日更规则集并配合 GEOSITE 兜底；仅提供美国和新加坡出口策略组，不附带副机场或接管默认分流，免参数直接导入。
+author: zhazhayu01
+homepage: https://github.com/zhazhayu01/stash-rules
+icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/GeneralAI/GeneralAI.png
+
+# 纯规则版：不引入 proxy-providers，不覆写原配置的默认策略组与 MATCH 规则；
+# 仅从原配置筛选美国与新加坡节点，供 RS-AI服务 选用。
+proxy-groups:
+  - name: RS-美国
+    type: select
+    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/Country/US/US.png
+    include-all: true
+    filter: '(?i)(美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|纽约|紐約|🇺🇸|(?:^|[^a-z0-9])California[0-9]*(?:[^a-z0-9]|$)|United[ _-]*States|(?:^|[^a-z])USA?(?:[^a-z]|$))'
+  - name: RS-新加坡
+    type: select
+    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/Country/Singapore/Singapore.png
+    include-all: true
+    filter: '(?i)(新加坡|狮城|獅城|🇸🇬|Singapore|(?:^|[^a-z])SGP?(?:[^a-z]|$))'
+  - name: RS-AI服务
+    type: select
+    icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/main/icons/System/GeneralAI/GeneralAI.png
+    proxies:
+      - RS-美国
+      - RS-新加坡
+
+rule-providers:
+  rs-openai:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Hawaiine/mihomo-rules/main/ruleset/OpenAI/OpenAI.yaml
+    path: ./ruleset/rs-openai.yaml
+    interval: 86400
+  rs-claude:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Hawaiine/mihomo-rules/main/ruleset/Anthropic/Anthropic.yaml
+    path: ./ruleset/rs-claude.yaml
+    interval: 86400
+  rs-x:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Hawaiine/mihomo-rules/main/ruleset/X/X.yaml
+    path: ./ruleset/rs-x.yaml
+    interval: 86400
+  rs-google-ai:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Hawaiine/mihomo-rules/main/ruleset/GoogleAI/GoogleAI.yaml
+    path: ./ruleset/rs-google-ai.yaml
+    interval: 86400
+  rs-google:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Hawaiine/mihomo-rules/main/ruleset/Google/Google.yaml
+    path: ./ruleset/rs-google.yaml
+    interval: 86400
+  rs-extra-direct:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/zhazhayu01/stash-rules/main/rules/extra-direct.yaml
+    path: ./ruleset/rs-extra-direct.yaml
+    interval: 86400
+
+# Stash 覆写默认将规则插到原配置规则之前；
+# 仅接管自定义直连与 AI / Google / X 流量，其余国内与海外流量继续交由原配置规则处理。
+rules:
+  - RULE-SET,rs-extra-direct,DIRECT
+  - RULE-SET,rs-openai,RS-AI服务
+  - RULE-SET,rs-claude,RS-AI服务
+  - RULE-SET,rs-x,RS-AI服务
+  - RULE-SET,rs-google-ai,RS-AI服务
+  - RULE-SET,rs-google,RS-AI服务
+  - GEOSITE,openai,RS-AI服务
+  - GEOSITE,anthropic,RS-AI服务
+  - GEOSITE,google-deepmind,RS-AI服务
+  - GEOSITE,google,RS-AI服务
+  - GEOSITE,xai,RS-AI服务
+  - GEOSITE,twitter,RS-AI服务

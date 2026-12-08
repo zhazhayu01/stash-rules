@@ -82,6 +82,34 @@ for (const [name, provider] of Object.entries(result["rule-providers"])) {
   assert.equal(provider.type, "http");
   assert.ok(stash.includes(provider.url));
 }
+
+const rulesOnly = fs.readFileSync(path.join(root, "stash-rules-only.stoverride"), "utf8");
+const rulesOnlyRules = [...rulesOnly.matchAll(/^  - ((?:RULE-SET|GEOSITE|GEOIP|MATCH),.+)$/gm)].map(m => m[1].trim());
+assert.equal(rulesOnlyRules.length, 12, "纯规则版必须仅包含 12 条共用规则");
+assert.deepEqual(rulesOnlyRules, result.rules.slice(0, 12), "纯规则版规则顺序必须与共用规则一致");
+for (const forbidden of [
+  "proxy-providers:",
+  "arguments-version:",
+  "RS-选择节点",
+  "RS-翻墙机场",
+  "RS-WocCloud",
+  "dns:",
+  "zhazhayu.bond",
+  "token=",
+  "MATCH,",
+]) {
+  assert.ok(!rulesOnly.includes(forbidden), "纯规则版不应包含: " + forbidden);
+}
+assert.doesNotMatch(rulesOnly, /\b\d{1,3}(?:\.\d{1,3}){3}\b/, "纯规则版不得包含明文 IP");
+for (const group of groups) {
+  assert.ok(rulesOnly.includes("name: " + group.name));
+  assert.ok(rulesOnly.includes(group.icon));
+  if (group.filter) assert.ok(rulesOnly.includes("filter: '" + group.filter + "'"));
+}
+for (const [name, provider] of Object.entries(result["rule-providers"])) {
+  if (name === "original") continue;
+  assert.ok(rulesOnly.includes(provider.url), "纯规则版缺少规则集地址: " + provider.url);
+}
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "verge/manifest.json"), "utf8"));
 assert.equal(manifest.sha256, crypto.createHash("sha256").update(code).digest("hex"));
 assert.throws(() => context.main(null));
